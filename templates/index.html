@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="heading">
+<div><p class="eyebrow">JAPANESE FROM YOUR VIDEOS</p><h1>Anime Study</h1><p class="muted">Choose your settings, select videos, and start processing.</p></div>
+
+</div>
+{% if device.state == 'pending' %}
+<section class="notice" data-device-pending>
+{% if device.url and device.code %}
+  <p>Open this link and enter <strong class="code">{{ device.code }}</strong>.</p>
+  <a href="{{ device.url }}" target="_blank" rel="noopener noreferrer">Continue to OpenAI sign-in</a>
+{% else %}<p>Waiting for the Codex sign-in code…</p>{% endif %}
+</section>
+{% elif device.state == 'failed' %}
+<p class="notice">{{ device.detail }}</p>
+{% endif %}
+<div class="settings-grid">
+<section class="card processing-settings" aria-labelledby="processing-title">
+<div class="section-heading"><div><h2 id="processing-title">Processing settings</h2><p class="field-hint">Applies to all selected videos.</p></div></div>
+<div class="output-fields">
+<label>Output mode
+<select name="mode" id="mode" form="batch"><option value="study">Study</option><option value="study-pronunciation">Study Pronunciation</option></select>
+<span class="field-hint">Study uses Hepburn spelling. Pronunciation uses English sound spellings.</span>
+</label>
+<div>{% if layouts is defined %}
+<label>Layout
+<select name="layout" form="batch">
+{% for value, label in layouts.items() %}
+<option value="{{ value }}" {{ 'selected' if layout == value else '' }}>{{ label }}</option>
+{% endfor %}
+</select></label>
+<p class="field-hint">Expanded study keeps the full picture, with word notes beside it and phrases below.</p>
+{% endif %}
+</div>
+</div>
+<details class="detection-settings" open>
+<summary>Subtitle detection <span class="field-hint">Region &amp; sampling</span></summary>
+<div class="detection-fields"><div><label>Subtitle sampling rate
+<select name="hz" form="batch">
+{% for rate, resolution in [(2, '500 ms'), (4, '250 ms'), (8, '125 ms')] %}
+<option value="{{ rate }}" {{ 'selected' if hz == rate else '' }}>{{ rate }} FPS · {{ resolution }}</option>
+{% endfor %}
+</select></label>
+<p class="field-hint">Higher rates capture shorter subtitle changes.</p></div><div><div class="label-with-help"><label for="subtitle-region">Subtitle region</label>
+<button type="button" class="secondary compact" id="region-help" aria-label="What is subtitle region?" aria-controls="region-instructions" aria-expanded="false">?</button></div>
+<input id="subtitle-region" name="roi" form="batch" value="{{ roi }}" required>
+<p class="field-hint">Check this area with Frames or Play for each video.</p>
+<p class="muted" id="region-instructions" hidden>The four numbers are left, top, right, and bottom as fractions from 0 to 1. OCR reads the original English subtitles inside this box. Include both lines and as little background as possible. Lower the top value from .81 to .75 to include subtitles higher in the frame.</p>
+</div></div>
+</details>
+<p class="settings-note">Outputs save beside the source. You’ll be asked before overwriting an existing video.</p>
+</section>
+<aside class="card ai-settings" aria-labelledby="ai-title">
+<div class="section-heading"><div><h2 id="ai-title">AI settings</h2><p class="field-hint">Translation, word notes and speech recognition.</p></div></div>
+<div class="ai-fields"><label>Annotation provider
+<select name="provider" id="provider" form="batch">
+{% for id, label in provider_labels.items() %}
+<option value="{{ id }}" data-ready="{{ 'yes' if (signed_in if id == 'codex' else claude_ready) else 'no' }}" {{ 'selected' if provider == id else '' }}>{{ label }}</option>
+{% endfor %}
+</select></label>
+{% for id, options in model_options.items() %}
+<label data-model-provider="{{ id }}" {{ '' if provider == id else 'hidden' }}>Model
+<select name="model" form="batch" {{ '' if provider == id else 'disabled' }}>
+{% for model, label in options %}
+<option value="{{ model }}" {{ 'selected' if model == selected_models[id] else '' }}>{{ label }}</option>
+{% endfor %}
+</select></label>
+{% endfor %}
+<div data-provider-config="codex" {{ '' if provider == 'codex' else 'hidden' }}>
+<div class="connection-row"><span class="status {{ 'ok' if signed_in else 'warn' }}">{{ 'Codex connected' if signed_in else 'Codex signed out' }}</span>
+<form method="post" action="{{ url_for('codex', action='logout' if signed_in else 'login') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<button class="secondary" {{ 'disabled' if device.state == 'pending' else '' }}>{{ 'Sign out of Codex' if signed_in else 'Sign in with ChatGPT' }}</button>
+</form></div>
+</div>
+<div data-provider-config="claude" {{ '' if provider == 'claude' else 'hidden' }}>
+<p class="muted">{{ 'API key configured' if claude_ready else 'API key required' }}</p>
+<details>
+<summary>{{ 'Change API key' if claude_ready else 'Enter API key' }}</summary>
+<form method="post" action="{{ url_for('update_claude_key') }}" class="fields">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input type="hidden" name="folder" value="{{ current }}">
+<label>Anthropic API key <input type="password" name="key" autocomplete="off" maxlength="512"></label>
+<button class="secondary" name="action" value="save">Save API key</button>
+{% if claude_ready or claude_key_saved %}
+<button class="link" name="action" value="clear">Clear API key</button>
+{% endif %}
+</form>
+</details>
+</div>
+</div>
+<div class="speech-settings"><label>Speech model
+<select name="whisper_model" form="batch" required>
+{% for speech in speech_models %}
+<option value="{{ speech.id }}" {{ 'selected' if speech.id == selected_speech else '' }}>{{ speech.label }}</option>
+{% else %}<option value="" disabled selected>No transcription models installed</option>{% endfor %}
+</select></label>
+
+<p class="field-hint">Local Whisper model · no AI subscription tokens used.</p>
+{% if compute is defined %}
+<div id="compute-status" aria-live="polite">
+<span class="status {{ 'ok' if compute.backend == 'cuda' else 'warn' }}" data-compute-backend>{{ 'CUDA · GPU transcription' if compute.backend == 'cuda' else 'CPU transcription' }}</span>
+<p class="muted" data-compute-detail title="{{ compute.detail }}">{{ compute.device or compute.detail }}</p>
+</div>
+{% endif %}
+</div>
+</aside>
+</div>
+<section class="card library-card">
+<div class="library-location"><span class="eyebrow">MEDIA FOLDER</span><span>{{ current if current != '.' else 'Shared media folder' }}</span></div>
+{% if parent is not none or folders %}
+<nav aria-label="Folders">
+{% if parent is not none %}<a href="{{ url_for('index', folder=parent) }}">↑ Up one folder</a>{% endif %}
+{% for name, relative in folders %}<a href="{{ url_for('index', folder=relative) }}">{{ name }}/</a>{% endfor %}
+</nav>
+{% endif %}
+<form method="post" action="{{ url_for('enqueue') }}" id="batch">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input type="hidden" name="folder" value="{{ current }}">
+<div class="controls">
+<div><h2>Source videos <span class="count">{{ files|length }}</span></h2><p class="field-hint" id="selection-summary" aria-live="polite">Select videos to process. Audio and previews are set per file.</p></div>
+<button type="submit" id="process" data-has-files="{{ 'yes' if files else 'no' }}"
+  {{ '' if files and (signed_in if provider == 'codex' else claude_ready) else 'disabled' }}>Process selected</button>
+</div>
+<div class="table-wrap">
+<table class="media-table">
+<thead><tr><th><input id="pick" type="checkbox" aria-label="Select pending files" title="Select pending files"></th><th>Source file</th><th>Duration</th><th>Audio track</th><th>Study</th><th>Study<br>Pronunciation</th><th>Preview</th></tr></thead>
+<tbody>
+{% for file in files %}
+<tr data-source="{{ file.path }}" data-filename="{{ file.name }}"{% if file.media %} data-duration="{{ file.media.duration }}" data-width="{{ file.media.width }}" data-height="{{ file.media.height }}"{% endif %}>
+<td><input type="checkbox" name="files" value="{{ file.path }}" aria-label="Select {{ file.name }}" {% for mode in modes %}data-{{ mode }}="{{ 'done' if file.outputs[mode].exists else 'pending' }}" {% endfor %}></td>
+<td class="filename" title="{{ file.name }}">{{ file.name }}</td>
+<td class="duration">{{ file.duration_label }}</td>
+<td>{% if file.media and file.media.tracks %}
+<select name="track:{{ file.path }}" data-track aria-label="Audio track for {{ file.name }}">
+{% for track in file.media.tracks %}
+<option value="{{ track.index }}" {{ 'selected' if track.index == file.media.default_track else '' }}>Track {{ track.index + 1 }}{% if track.label %} · {{ track.label }}{% endif %}</option>
+{% endfor %}
+</select>
+{% else %}<span class="muted">Unavailable</span>{% endif %}</td>
+{% for mode in modes %}
+<td>
+{% if file.outputs[mode].exists %}<a href="{{ url_for('artifact', source=file.path, mode=mode) }}">MP4</a>{% else %}<span class="pending">—</span>{% endif %}
+{% if file.outputs[mode].metadata %}<a href="{{ url_for('stats', source=file.path, mode=mode) }}">Stats</a>{% endif %}
+</td>
+{% endfor %}
+<td class="row-previews">
+<button class="secondary compact" type="button" data-preview-frames aria-label="Preview frames for {{ file.name }}">Frames</button>
+<button class="secondary compact" type="button" data-preview-video
+  aria-label="Preview video for {{ file.name }}" {{ '' if file.media and file.media.tracks else 'disabled' }}>Play</button>
+</td>
+</tr>
+{% else %}<tr><td colspan="7" class="muted">No source videos in this folder.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+</form>
+</section>
+<section class="card history">
+<div class="section-heading"><div><h2>Job history</h2><p class="field-hint">Progress, results and saved analysis for your recent runs.</p></div><span class="count">{{ jobs|length }} recent</span></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Source</th><th>Mode</th><th>Status</th><th>Result</th></tr></thead>
+<tbody id="jobs">
+{% for job in jobs %}
+<tr data-job="{{ job.id }}">
+<td class="filename">{{ job.source }}{% if job.whisper_model %}<br><span class="muted">Whisper: {{ job.whisper_model.split('/')[-1] }}</span>{% endif %}</td><td>{{ job.mode }}<br><span class="muted">{{ provider_labels[job.provider] }}</span></td><td><span data-status>{{ job.status | replace('_', ' ') }}</span>
+<div class="job-progress" data-progress aria-live="polite"></div></td>
+<td>
+{% if job.status in ('completed', 'completed_with_warnings', 'failed', 'partial') %}<a href="{{ url_for('stats', source=job.source, mode=job.mode) }}">Stats</a>{% endif %}
+{% if job.detail %}<span class="muted">{{ job.detail }}</span>{% endif %}
+{% if job.status in ('failed', 'interrupted', 'completed_with_warnings', 'partial') %}
+<form class="inline" method="post" action="{{ url_for('retry_job', job_id=job.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="link">Retry</button></form>
+{% endif %}
+</td>
+</tr>
+{% else %}<tr><td colspan="4" class="muted">No jobs yet.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+<section class="card access-settings">
+<details>
+<summary>Web access · {{ 'Change password' if protected else 'Set a password' }}</summary>
+<form method="post" action="{{ url_for('update_password') }}" class="fields">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% if protected %}<label>Current password <input type="password" name="current" autocomplete="current-password" required></label>{% endif %}
+<label>New password <input type="password" name="new" autocomplete="new-password"></label>
+<p class="muted">Leave blank for access without a password.</p>
+<button class="secondary">Save password</button>
+</form>
+</details>
+</section>
+<dialog id="frames-dialog" data-url="{{ url_for('preview') }}" aria-labelledby="frames-title">
+<div class="dialog-heading"><h2 id="frames-title">Subtitle frames</h2>
+<form method="dialog"><button class="secondary compact">Close</button></form></div>
+<p class="muted" id="preview-status" role="status"></p>
+<div class="preview-grid" id="preview-frames"></div>
+</dialog>
+<dialog id="video-dialog" data-url="{{ url_for('preview_video') }}" aria-labelledby="video-title">
+<div class="dialog-heading"><h2 id="video-title">Video preview</h2>
+<form method="dialog"><button class="secondary compact">Close</button></form></div>
+<div class="video-preview">
+<video id="preview-player" playsinline preload="auto"></video>
+<div id="preview-region-box" aria-hidden="true"></div>
+</div>
+<div class="player-controls">
+<button class="secondary" type="button" id="play-toggle">Pause</button>
+<input id="play-position" type="range" min="0" step="0.1" value="0" aria-label="Playback position">
+<output id="play-time" for="play-position"></output>
+</div>
+<p class="muted" id="video-preview-status" role="status"></p>
+</dialog>
+{% endblock %}

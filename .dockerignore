@@ -1,0 +1,27 @@
+# Only application source, tests, public fixtures and notices enter the image.
+**
+!Dockerfile
+!requirements.txt
+!requirements-web.txt
+!*.py
+!docker-entrypoint.sh
+!VERSION
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!static/
+!static/**
+!templates/
+!templates/**
+!demo/
+!demo/*.json
+!demo/*.mp4
+!tests/
+!tests/*.cjs
+!tools/
+!tools/*.py
+# Defense in depth even if an allowed directory accidentally gains runtime data.
+**/__pycache__/**
+**/.env
+**/auth.json
+**/*key*
+**/*.sqlite3

@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "start": 0.0,
+    "end": 3.34,
+    "ja": "もう大丈夫。",
+    "evidence": "Are you okay now?",
+    "evidence_language": "en"
+  },
+  {
+    "id": 2,
+    "start": 3.34,
+    "end": 6.7,
+    "ja": "うん。ありがとう。",
+    "evidence": "Yeah, thanks.",
+    "evidence_language": "en"
+  },
+  {
+    "id": 3,
+    "start": 6.7,
+    "end": 10.7,
+    "ja": "じゃあ、一緒に行こう。",
+    "evidence": "Then let's go together.",
+    "evidence_language": "en"
+  }
+]

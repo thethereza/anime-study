@@ -1,0 +1,12 @@
+# Add AFTER compose.image.yaml to request NVIDIA GPU access.
+services:
+  anime-study:
+    environment:
+      ANIME_VIDEO_ENCODER: auto
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

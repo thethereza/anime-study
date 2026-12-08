@@ -1,0 +1,6 @@
+# Use a prebuilt/pulled or docker-loaded image without a local build.
+# Requires Docker Compose 2.24.4+ for !reset.
+services:
+  anime-study:
+    image: "${ANIME_IMAGE:-ghcr.io/thethereza/anime-study:0.1.0-cpu}"
+    build: !reset null

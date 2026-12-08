@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible problem without private media or credentials.
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach auth.json, .env, API keys, private job logs or copyrighted episodes. Sanitize file paths and screenshots."
+  - type: input
+    id: version
+    attributes:
+      label: Version / image tag
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options:
+        - Docker CPU
+        - Docker NVIDIA GPU
+        - Native / CLI
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Sanitized error and environment
+      description: OS, Docker/Compose version, model, provider, failed stage and a short non-sensitive error.

@@ -1,0 +1,70 @@
+[
+  {
+    "id": 1,
+    "start": 0.0,
+    "end": 3.34,
+    "ja": "もう大丈夫。",
+    "evidence": "Are you okay now?",
+    "evidence_language": "en",
+    "groups": [
+      {
+        "ja": "もう",
+        "romaji": "mō",
+        "gloss": "now"
+      },
+      {
+        "ja": "大丈夫？",
+        "romaji": "daijōbu?",
+        "gloss": "okay?"
+      }
+    ],
+    "english": "Are you okay now?"
+  },
+  {
+    "id": 2,
+    "start": 3.34,
+    "end": 6.7,
+    "ja": "うん。ありがとう。",
+    "evidence": "Yeah, thanks.",
+    "evidence_language": "en",
+    "groups": [
+      {
+        "ja": "うん、",
+        "romaji": "un",
+        "gloss": "yeah"
+      },
+      {
+        "ja": "ありがとう。",
+        "romaji": "arigatō",
+        "gloss": "thanks"
+      }
+    ],
+    "english": "Yeah, thanks."
+  },
+  {
+    "id": 3,
+    "start": 6.7,
+    "end": 10.7,
+    "ja": "じゃあ、一緒に行こう。",
+    "evidence": "Then let's go together.",
+    "evidence_language": "en",
+    "groups": [
+      {
+        "ja": "じゃあ、",
+        "romaji": "jā",
+        "gloss": "then"
+      },
+      {
+        "ja": "一緒に",
+        "romaji": "issho ni",
+        "gloss": "together"
+      },
+      {
+        "ja": "行こう。",
+        "romaji": "ikō",
+        "gloss": "let’s go"
+      }
+    ],
+    "english": "Then let’s go together."
+  }
+]

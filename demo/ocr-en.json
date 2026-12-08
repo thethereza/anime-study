@@ -1,0 +1,198 @@
+{
+  "lang": "eng",
+  "observations": [
+    [
+      0.0,
+      ""
+    ],
+    [
+      0.25,
+      ""
+    ],
+    [
+      0.5,
+      "Are you okay now?"
+    ],
+    [
+      0.75,
+      "Are you okay now?"
+    ],
+    [
+      1.0,
+      "Are you okay now?"
+    ],
+    [
+      1.25,
+      "Are you okay now?"
+    ],
+    [
+      1.5,
+      "Are you okay now?"
+    ],
+    [
+      1.75,
+      "Are you okay now?"
+    ],
+    [
+      2.0,
+      "Are you okay now?"
+    ],
+    [
+      2.25,
+      "Are you okay now?"
+    ],
+    [
+      2.5,
+      "Are you okay now?"
+    ],
+    [
+      2.75,
+      "Are you okay now?"
+    ],
+    [
+      3.0,
+      "Are you okay now?"
+    ],
+    [
+      3.25,
+      ""
+    ],
+    [
+      3.5,
+      ""
+    ],
+    [
+      3.75,
+      "Yeah, thanks."
+    ],
+    [
+      4.0,
+      "Yeah, thanks."
+    ],
+    [
+      4.25,
+      "Yeah, thanks."
+    ],
+    [
+      4.5,
+      "Yeah, thanks."
+    ],
+    [
+      4.75,
+      "Yeah, thanks."
+    ],
+    [
+      5.0,
+      "Yeah, thanks."
+    ],
+    [
+      5.25,
+      "Yeah, thanks."
+    ],
+    [
+      5.5,
+      "Yeah, thanks."
+    ],
+    [
+      5.75,
+      "Yeah, thanks."
+    ],
+    [
+      6.0,
+      "Yeah, thanks."
+    ],
+    [
+      6.25,
+      "Yeah, thanks."
+    ],
+    [
+      6.5,
+      ""
+    ],
+    [
+      6.75,
+      ""
+    ],
+    [
+      7.0,
+      "Then let's go together."
+    ],
+    [
+      7.25,
+      "Then let's go together."
+    ],
+    [
+      7.5,
+      "Then let's go together."
+    ],
+    [
+      7.75,
+      "Then let's go together."
+    ],
+    [
+      8.0,
+      "Then let's go together."
+    ],
+    [
+      8.25,
+      "Then let's go together."
+    ],
+    [
+      8.5,
+      "Then let's go together."
+    ],
+    [
+      8.75,
+      "Then let's go together."
+    ],
+    [
+      9.0,
+      "Then let's go together."
+    ],
+    [
+      9.25,
+      "Then let's go together."
+    ],
+    [
+      9.5,
+      "Then let's go together."
+    ],
+    [
+      9.75,
+      "Then let's go together."
+    ],
+    [
+      10.0,
+      "Then let's go together."
+    ],
+    [
+      10.25,
+      "Then let's go together."
+    ],
+    [
+      10.5,
+      ""
+    ],
+    [
+      10.75,
+      ""
+    ]
+  ],
+  "cues": [
+    {
+      "start": 0.5,
+      "end": 3.25,
+      "text": "Are you okay now?"
+    },
+    {
+      "start": 3.75,
+      "end": 6.5,
+      "text": "Yeah, thanks."
+    },
+    {
+      "start": 7.0,
+      "end": 10.5,
+      "text": "Then let's go together."
+    }
+  ]
+}

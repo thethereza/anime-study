@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "start": 0.5,
+    "end": 3.25,
+    "ja": "もう大丈夫?",
+    "evidence": "もう大丈夫。",
+    "evidence_language": "ja"
+  },
+  {
+    "id": 2,
+    "start": 3.75,
+    "end": 6.5,
+    "ja": "うん、ありがとう。",
+    "evidence": "うん。ありがとう。",
+    "evidence_language": "ja"
+  },
+  {
+    "id": 3,
+    "start": 7.0,
+    "end": 10.5,
+    "ja": "じゃあ、一緒に行こう。",
+    "evidence": "じゃあ、一緒に行こう。",
+    "evidence_language": "ja"
+  }
+]

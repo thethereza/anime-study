@@ -1,0 +1,88 @@
+ANIME STUDY — DOCKER DESKTOP INSTALL / UPDATE
+
+1. Start Docker Desktop with Linux containers and its WSL 2 engine.
+   For NVIDIA acceleration, the Windows NVIDIA driver must support WSL GPU
+   access. The GPU build defaults to the GTX 1660 SUPER architecture (75).
+
+2. Extract this ZIP directly into C:\anime-study. The files compose.yaml,
+   compose.gpu.yaml and Dockerfile should be directly inside that folder.
+   When updating, keep your existing .env file and media folder. The ZIP
+   does not contain either one or any account credentials.
+
+3. Create C:\anime-study\media if needed. Put your source videos there.
+   Open PowerShell and run:
+
+     Set-Location 'C:\anime-study'
+     New-Item -ItemType Directory -Force '.\media' | Out-Null
+     if (-not (Test-Path '.env')) { Copy-Item '.env.example' '.env' }
+     notepad .env
+
+   Set these values, then save the file:
+
+     MEDIA_DIR=C:/anime-study/media
+     WEB_PORT=8080
+     BIND_ADDRESS=127.0.0.1
+
+   A path containing spaces can be quoted, e.g. MEDIA_DIR="C:/My Videos".
+   Input videos and completed outputs share this directory; no web upload
+   or download step is required.
+
+4. For your NVIDIA GPU, run:
+
+     docker compose -f compose.yaml -f compose.gpu.yaml up --build -d
+
+   For CPU-only installation, run instead:
+
+     docker compose -f compose.yaml up --build -d
+
+   The first GPU build can take a while to download CUDA and compile Whisper.
+   The first startup downloads the speech model into a persistent volume.
+   Later starts reuse the model and build cache.
+
+5. Open http://localhost:8080 (or the WEB_PORT you selected).
+   In AI settings, check the Speech model and hardware status. A GPU installation should
+   show CUDA and your GPU name; CPU installations show CPU transcription.
+   CUDA is checked at startup. Failed GPU decoding retries on CPU. The GPU
+   Compose command requires Docker to grant GPU access before the app starts;
+   if Docker rejects that request, use the CPU-only command above.
+
+6. Select Codex, then Sign in with ChatGPT. Follow the displayed browser link
+   and code. If device-code login is disabled, enable it in your ChatGPT
+   security settings. Alternatively select Claude API and save an API key.
+   Account access is stored in Docker volumes, not in this ZIP.
+
+7. Processing settings groups output mode, layout and subtitle detection.
+   AI settings groups the provider, model, account connection and speech model.
+   The full-width media list below shows durations, audio tracks and previews.
+   Refresh the media list, select the source file and correct audio track.
+   New jobs default to Expanded study layout: complete original picture at
+   upper-left, word/conjugation notes on the right, and phrases/sentence below.
+   Compact band and On-picture outline remain available in the Layout selector.
+   Expanded layout adds a cached Word and grammar analysis AI step.
+   Choose Study Pronunciation for English phonetic spellings, phrase meanings
+   and full English translation. Study uses Hepburn readings instead.
+   Preview the subtitle region before processing. Adjacent identical OCR
+   readings are now joined into one display interval; different readings and
+   pauses stay separate. This applies to newly generated OCR data.
+
+8. To reprocess an existing output, select its source and click Process selected.
+   The app lists existing outputs and asks you to confirm overwriting them.
+   Cancel queues nothing; each old video stays until its replacement succeeds.
+   This creates a new job. Retry resumes the same history entry from saved data
+   and may retain old OCR. A rendering failure retries rendering only, with no
+   repeat transcription or AI processing; completed stages show Reused saved result.
+   Outputs and .meta.json statistics are written beside the input video.
+
+CHECKS AND LOGS (use the same CPU or GPU Compose options as above)
+
+  GPU status:
+    docker compose -f compose.yaml -f compose.gpu.yaml ps
+    docker compose -f compose.yaml -f compose.gpu.yaml logs --tail 100
+
+  CPU status:
+    docker compose -f compose.yaml ps
+    docker compose -f compose.yaml logs --tail 100
+
+Keep the project in C:\anime-study so updates reuse the same Compose project
+and named volumes. Re-running the startup command rebuilds and recreates the
+app as needed. Wait for any active conversion to finish before updating.

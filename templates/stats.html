@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="heading">
+<div><h1>Conversion stats</h1><p class="muted">{{ meta.source }} · {{ meta.mode }} · {{ 'Claude API' if meta.provider == 'claude' else 'Codex' }}{% if meta.requested_model %} · {{ meta.requested_model }}{% endif %}</p></div>
+<a href="{{ url_for('artifact', source=source, mode=mode, kind='metadata') }}">Download JSON</a>
+</div>
+<section class="card">
+<h2>{{ meta.status | replace('_', ' ') | capitalize }}</h2>
+{% if meta.error %}<p class="notice">{{ meta.error }}</p>{% endif %}
+<dl class="metrics">
+<div><dt>Elapsed</dt><dd>{{ meta.elapsed_seconds }} s</dd></div>
+<div><dt>CPU time</dt><dd>{{ meta.cpu_seconds }} s</dd></div>
+<div><dt>Sampled peak RSS</dt><dd>{% if meta.sampled_peak_rss_bytes is not none %}{{ (meta.sampled_peak_rss_bytes / 1048576) | round(1) }} MiB{% else %}Unavailable{% endif %}</dd></div>
+<div><dt>Input tokens</dt><dd>{{ meta.tokens.input_tokens if meta.tokens.input_tokens is not none else 'Unavailable' }}</dd></div>
+<div><dt>Cached input tokens</dt><dd>{{ meta.tokens.cached_input_tokens if meta.tokens.cached_input_tokens is not none else 'Unavailable' }}</dd></div>
+<div><dt>Output tokens</dt><dd>{{ meta.tokens.output_tokens if meta.tokens.output_tokens is not none else 'Unavailable' }}</dd></div>
+{% if meta.provider != 'claude' %}<div><dt>Subscription credits</dt><dd>{{ meta.subscription_credits if meta.subscription_credits is not none else 'Unavailable' }}</dd></div>{% endif %}
+</dl>
+{% if not meta.usage_complete %}<p class="muted">Token usage is incomplete for this run.</p>{% endif %}
+{% if meta.coverage %}
+<h2>Coverage</h2>
+<p>{{ meta.coverage.rendered_cues }} of {{ meta.coverage.total_cues }} cues rendered.
+{{ meta.coverage.unusable_cues }} unusable, {{ meta.coverage.skipped_cues }} songs or non-dialogue.</p>
+{% endif %}
+{% if meta.word_analysis_cues is defined %}
+<h2>Expanded study</h2>
+<p>{{ meta.word_analysis_cues }} cues have saved word and grammar notes. These notes can be edited and rendered again without repeating speech recognition or OCR.</p>
+{% endif %}
+{% if meta.subtitle_detection %}
+<h2>Subtitle detection</h2>
+<dl class="metrics">
+{% for label, value in meta.subtitle_detection.items() %}
+<div><dt>{{ label | replace('_', ' ') }}</dt><dd>{{ value | round(2) if value is number else value }}</dd></div>
+{% endfor %}
+</dl>
+{% endif %}
+{% if meta.vision_fallback %}<p class="muted">Full-frame analysis recovered {{ meta.vision_fallback.recovered }} of {{ meta.vision_fallback.attempted }} attempted captions.</p>{% endif %}
+{% if meta.warnings %}
+<h2>Warnings</h2>
+<ul>{% for warning in meta.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+{% endif %}
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Elapsed</th><th>CPU time</th><th>Sampled peak RSS</th></tr></thead>
+<tbody>
+{% for name, stage in meta.stages.items() %}
+<tr><td>{{ name }}</td><td>{{ stage.seconds }} s</td><td>{% if stage.cpu_seconds is not none %}{{ stage.cpu_seconds }} s{% else %}Shared CPU{% endif %}</td><td>{% if stage.sampled_peak_rss_bytes is not none %}{{ (stage.sampled_peak_rss_bytes / 1048576) | round(1) }} MiB{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+<h1>Overwrite existing outputs?</h1>
+<p>These selected outputs already exist:</p>
+<ul>{% for name in outputs %}<li>{{ name }}</li>{% endfor %}</ul>
+<p>Continue processing all selected videos and replace these files? Each existing video stays available until its replacement finishes successfully.</p>
+<form method="post" action="{{ url_for('enqueue') }}">
+{% for key, value in fields %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+<button type="submit" name="replace" value="1">Overwrite and process selected</button>
+<a class="secondary" href="{{ url_for('index', folder=folder) }}">Cancel</a>
+</form>
+</section>
+{% endblock %}
