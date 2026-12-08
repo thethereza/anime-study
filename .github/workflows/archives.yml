@@ -1,0 +1,81 @@
+name: Publish portable image archive
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release/image version (without v)
+        required: true
+        default: '0.1.1'
+      target:
+        description: Published image target
+        type: choice
+        options: [cpu, gpu]
+        default: gpu
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Validate requested release
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][a-zA-Z0-9.-]+)?$ ]]
+          [[ "$TARGET" == cpu || "$TARGET" == gpu ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ inputs.version }}
+          persist-credentials: false
+      - name: Pull and test the public release image
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ inputs.target }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          IMAGE="ghcr.io/${REPOSITORY,,}:${VERSION}-${TARGET}"
+          docker pull "$IMAGE"
+          test "$(docker image inspect "$IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$(git rev-parse HEAD)"
+          docker run --rm --entrypoint python "$IMAGE" -m unittest -v
+          docker tag "$IMAGE" "anime-study:${VERSION}-${TARGET}"
+      - name: Export and checksum image only
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          mkdir -p dist
+          ARCHIVE="dist/anime-study-${VERSION}-${TARGET}.tar.gz"
+          docker image save "anime-study:${VERSION}-${TARGET}" | gzip -1 > "$ARCHIVE"
+          python - <<'PY'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          version,target=os.environ['VERSION'],os.environ['TARGET']
+          p=Path(f'dist/anime-study-{version}-{target}.tar.gz')
+          h=hashlib.sha256()
+          with p.open('rb') as f:
+              for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
+          p.with_name(p.name+'.sha256').write_text(h.hexdigest()+'  '+p.name+'\n')
+          image=f'anime-study:{version}-{target}'
+          info=json.loads(subprocess.check_output(['docker','image','inspect',image]))[0]
+          manifest=dict(version=version,target=target,image=image,image_id=info['Id'],
+                        revision=info['Config']['Labels']['org.opencontainers.image.revision'],
+                        platform=info['Os']+'/'+info['Architecture'],container_tests='passed',
+                        includes_user_data=False,archive_sha256=h.hexdigest())
+          p.with_name(p.name+'.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          PY
+          if [ "$TARGET" = gpu ]; then python tools/docker_release.py split "$ARCHIVE"; fi
+      - name: Upload portable archive to its release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          BASE="dist/anime-study-${VERSION}-${TARGET}.tar.gz"
+          if [ "$TARGET" = gpu ]; then
+            gh release upload "v$VERSION" "$BASE".part-* "$BASE.parts.json" "$BASE.json" "$BASE.sha256" --clobber
+          else
+            gh release upload "v$VERSION" "$BASE" "$BASE.json" "$BASE.sha256" --clobber
+          fi

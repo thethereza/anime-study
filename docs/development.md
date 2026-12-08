@@ -89,3 +89,18 @@ Do not substitute private episode frames or filenames into public screenshots.
 
 A clean automated scan is not a guarantee. Keep credential management outside
 source/build inputs and review changes that modify external access or data flows.
+
+## Portable archives from published images
+
+Maintainers can run **Actions → Publish portable image archive → Run workflow**
+with an existing release version and CPU/GPU target. It pulls the public image,
+checks the source-revision label against the release tag, runs container tests,
+exports a local-tagged image archive, and attaches checksummed files to that
+release. GPU archives are split below GitHub's per-file size limit.
+
+This avoids exporting any maintainer's running container or data volumes. The
+workflow uses a repository-scoped token only for release upload; the token is
+not passed to the test container or included in the image/archive. Run it only
+for an already-published image and reviewed tag. It can replace same-named
+archive assets, so do not re-export a published archive casually after users
+have downloaded its checksums.
