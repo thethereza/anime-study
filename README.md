@@ -86,6 +86,55 @@ region on each source before starting a long run.
 
 </details>
 
+## Install the image directly—no Compose or source ZIP needed
+
+If you only want to run the app, install Docker Desktop/Engine, create your media
+folder and run the published image. **Compose is optional.** No Python, Git,
+source checkout or manual tool installation is needed for this path.
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force C:\anime-study\media | Out-Null
+
+docker run -d `
+  --name anime-study `
+  --init `
+  --restart unless-stopped `
+  -p 127.0.0.1:8080:8080 `
+  --mount "type=bind,source=C:/anime-study/media,target=/media" `
+  --mount "type=volume,source=anime-study-state,target=/state" `
+  --mount "type=volume,source=anime-study-models,target=/models" `
+  --mount "type=volume,source=anime-study-codex,target=/home/anime/.codex" `
+  ghcr.io/thethereza/anime-study:0.1.1-cpu
+```
+
+Linux/macOS shell (use an existing writable absolute media path):
+
+```sh
+docker run -d --name anime-study --init --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  --mount type=bind,source=/srv/anime-study/media,target=/media \
+  --mount type=volume,source=anime-study-state,target=/state \
+  --mount type=volume,source=anime-study-models,target=/models \
+  --mount type=volume,source=anime-study-codex,target=/home/anime/.codex \
+  ghcr.io/thethereza/anime-study:0.1.1-cpu
+```
+
+Open **http://localhost:8080** after the model download, then connect Codex or
+Claude in AI settings. Docker pulls the image automatically if absent. Inputs
+and outputs stay in your media folder; the three named volumes preserve state,
+models and login. On Linux, give UID 10001 appropriate read/write access to the
+media folder. macOS/ARM image execution has not been verified.
+
+For NVIDIA, add `--gpus all` and change the tag to `:0.1.1-gpu`. This requires a
+compatible Docker/NVIDIA driver setup and a completed GPU image publication.
+If a registry build is still running, use a release image archive or build from
+source. For an archive, run `docker load --input image.tar.gz` first, then use
+its loaded tag (for example `anime-study:0.1.1-cpu`) in the same command.
+
+[Direct-container updates, logs, image loading and Docker Desktop notes →](docs/docker.md#direct-image-installation-no-compose)
+
 ## Quick start
 
 You need Docker Engine/Desktop using **Linux containers**, Docker Compose

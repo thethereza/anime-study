@@ -59,6 +59,50 @@ Editing `.env` alone does not update a running container's mount. Sources are
 not uploaded or copied into the image. The app deliberately does not mount the
 host root, personal home or Docker socket.
 
+## Direct image installation (no Compose)
+
+The image can run by itself. Use the `docker run` commands at the top of the
+[README](../README.md#install-the-image-directlyno-compose-or-source-zip-needed).
+Docker pulls the named registry image if it is not already installed.
+The minimum configuration is a host port, your media bind mount and persistent
+state/model/login volumes. No source ZIP, `.env` file or Compose file is needed.
+With direct `docker run`, configure the media directory in the `--mount` argument,
+not `.env`. An existing container's bind mount changes only when recreated.
+
+Useful operations for a container named `anime-study`:
+
+```sh
+docker logs --tail 100 -f anime-study
+docker stop anime-study
+docker start anime-study
+```
+
+For an update, wait for conversions to finish, pull the desired version, stop
+and remove **only the application container**, then rerun your original
+`docker run` command with the new image tag and the **same named volumes**:
+
+```sh
+docker pull ghcr.io/thethereza/anime-study:0.1.1-cpu
+docker stop anime-study
+docker rm anime-study
+# Rerun the README's docker run command with the same mounts and desired tag.
+```
+
+`docker rm` does not delete these explicitly named volumes or the host media
+folder. Do not add a volume-delete command unless you intend to erase saved
+configuration/login/checkpoints/models. Compose installations use their own
+project-prefixed volumes by default; switching installation styles with new
+volume names creates a new app state rather than migrating the old one.
+If another app already uses port 8080 or the name `anime-study`, choose an unused
+host port/container name. Keep the internal app port 8080.
+
+Docker Desktop can also pull/run an image from its Images view. Configure host
+port 8080, the media bind mount, and all three persistent volumes as shown above.
+The CLI command is easier to reproduce and makes loopback binding explicit.
+For NVIDIA, use `--gpus all` and the GPU image; the host must support passthrough.
+A downloaded release archive can be loaded with `docker load --input image.tar.gz`
+and run with its local image tag using exactly the same mounts.
+
 ## Source builds
 
 CPU:
