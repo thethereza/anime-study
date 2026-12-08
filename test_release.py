@@ -4,10 +4,31 @@ import unittest
 from pathlib import Path
 
 from tools.privacy_check import audit
-from tools.docker_release import prepare_context
+from tools.docker_release import prepare_context,split_archive,join_archive
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_image_parts_round_trip_and_detect_corruption(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);archive=root/'image.tar.gz'
+            payload=b'original data '*180000;archive.write_bytes(payload)
+            manifest=split_archive(archive,1)
+            joined=join_archive(manifest,root/'loaded.tar.gz')
+            self.assertEqual(joined.read_bytes(),payload)
+            part=next(root.glob('*.part-*'));part.write_bytes(b'corrupted')
+            with self.assertRaisesRegex(ValueError,'mismatch'):
+                join_archive(manifest,root/'invalid.tar.gz')
+            self.assertFalse((root/'invalid.tar.gz').exists())
+            self.assertFalse((root/'invalid.tar.gz.partial').exists())
+
+    def test_image_manifest_cannot_read_outside_its_directory(self):
+        import json
+        with tempfile.TemporaryDirectory() as directory:
+            p=Path(directory)/'parts.json'
+            p.write_text(json.dumps(dict(archive='image.tar.gz',sha256='',parts=[dict(file='../private')])))
+            with self.assertRaisesRegex(ValueError,'Invalid part filename'):
+                join_archive(p)
+
     def test_context_excludes_credentials_history_and_runtime_data(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)/'source';target=Path(directory)/'context'

@@ -167,7 +167,7 @@ docker compose -f compose.yaml -f compose.image.yaml up -d
 ```
 
 The image override removes the build configuration. It uses
-`ghcr.io/thethereza/anime-study:0.1.0-cpu` by default. If a registry image is not
+`ghcr.io/thethereza/anime-study:0.1.1-cpu` by default. If a registry image is not
 available for your release, use the source-build commands above or a downloaded
 image archive. [Image tags, GPU pulls and archive loading →](docs/docker.md#prebuilt-images)
 
@@ -212,20 +212,20 @@ It creates an allowlisted temporary build context, checks it for private data,
 builds the image, runs container tests and can save a compressed image archive.
 
 ```sh
-python tools/docker_release.py build --target cpu --archive dist/anime-study-0.1.0-cpu.tar.gz
-python tools/docker_release.py build --target gpu --archive dist/anime-study-0.1.0-gpu.tar.gz
+python tools/docker_release.py build --target cpu --archive dist/anime-study-0.1.1-cpu.tar.gz
+python tools/docker_release.py build --target gpu --archive dist/anime-study-0.1.1-gpu.tar.gz
 ```
 
 Copy the `.tar.gz` and checksum to another machine, then load:
 
 ```sh
-docker load --input anime-study-0.1.0-cpu.tar.gz
+docker load --input anime-study-0.1.1-cpu.tar.gz
 ```
 
 Set the tag shown by `docker load` in `.env`, then use the image Compose override:
 
 ```dotenv
-ANIME_IMAGE=anime-study:0.1.0-cpu
+ANIME_IMAGE=anime-study:0.1.1-cpu
 ```
 
 ```sh

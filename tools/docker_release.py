@@ -52,6 +52,54 @@ def prepare_context(root,dest):
     return result
 
 
+def split_archive(archive,part_mib=1800):
+    if not archive.name.endswith('.tar.gz') or not 1 <= part_mib <= 1900:
+        raise ValueError('Use a .tar.gz archive and a part size of 1–1900 MiB')
+    parts=[];whole=hashlib.sha256();limit=part_mib*1024*1024
+    with archive.open('rb') as source:
+        while first:=source.read(min(limit,1024*1024)):
+            path=archive.with_name(archive.name+f'.part-{len(parts)+1:02d}')
+            h=hashlib.sha256();size=0
+            with path.open('xb') as out:
+                block=first
+                while block:
+                    out.write(block);h.update(block);whole.update(block);size+=len(block)
+                    if size==limit:break
+                    block=source.read(min(limit-size,1024*1024))
+            parts.append(dict(file=path.name,bytes=size,sha256=h.hexdigest()))
+    manifest=archive.with_name(archive.name+'.parts.json')
+    manifest.write_text(json.dumps(dict(archive=archive.name,sha256=whole.hexdigest(),parts=parts),indent=2)+'\n',encoding='utf-8')
+    return manifest
+
+
+def join_archive(manifest,output=None):
+    data=json.loads(manifest.read_text(encoding='utf-8'));name=data['archive']
+    if Path(name).name!=name or not name.endswith('.tar.gz') or not data['parts']:
+        raise ValueError('Invalid archive manifest')
+    for part in data['parts']:
+        if Path(part['file']).name!=part['file'] or not part['file'].startswith(name+'.part-'):
+            raise ValueError('Invalid part filename')
+    output=output or manifest.parent/name
+    if output.exists():raise ValueError('Destination already exists')
+    fd,name=tempfile.mkstemp(prefix='.'+output.name, suffix='.partial',dir=output.parent)
+    temp=Path(name);whole=hashlib.sha256()
+    try:
+        with os.fdopen(fd,'wb') as out:
+            for part in data['parts']:
+                path=manifest.parent/part['file']
+                if path.is_symlink():raise ValueError('Symlink part refused')
+                h=hashlib.sha256();size=0
+                with path.open('rb') as src:
+                    for block in iter(lambda:src.read(1024*1024),b''):
+                        out.write(block);h.update(block);whole.update(block);size+=len(block)
+                if h.hexdigest()!=part['sha256'] or size!=part['bytes']:
+                    raise ValueError('Part checksum/size mismatch')
+        if whole.hexdigest()!=data['sha256']:raise ValueError('Archive checksum mismatch')
+        temp.replace(output)
+    finally:temp.unlink(missing_ok=True)
+    return output
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__,epilog='Example: python tools/docker_release.py build --target cpu --archive dist/anime-study-cpu.tar.gz')
     sub=p.add_subparsers(dest='command',required=True)
@@ -64,7 +112,16 @@ def main():
     b.add_argument('--test-gpu',action='store_true',help='Grant --gpus all to the test container')
     s=sub.add_parser('source',help='Package allowlisted source, never local runtime files/history')
     s.add_argument('--output',type=Path,required=True)
-    args=p.parse_args();version=(ROOT/'VERSION').read_text().strip();ref=revision(ROOT)
+    split=sub.add_parser('split',help='Split a large image archive into checksummed GitHub-sized parts')
+    split.add_argument('archive',type=Path)
+    split.add_argument('--part-mib',type=int,default=1800)
+    join=sub.add_parser('join',help='Verify and reassemble downloaded image parts')
+    join.add_argument('manifest',type=Path)
+    join.add_argument('--output',type=Path)
+    args=p.parse_args()
+    if args.command=='split':print(split_archive(args.archive,args.part_mib));return 0
+    if args.command=='join':print('Verified image archive:',join_archive(args.manifest,args.output));return 0
+    version=(ROOT/'VERSION').read_text().strip();ref=revision(ROOT)
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:[-.][a-zA-Z0-9.-]+)?',version):raise ValueError('Invalid VERSION')
     with tempfile.TemporaryDirectory(prefix='anime-study-release-') as directory:
         context=Path(directory);result=prepare_context(ROOT,context)

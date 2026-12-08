@@ -109,8 +109,8 @@ Versioned images are published to the GitHub Container Registry by the
 
 | Tag | Runtime |
 | --- | --- |
-| `ghcr.io/thethereza/anime-study:0.1.0-cpu` | CPU |
-| `ghcr.io/thethereza/anime-study:0.1.0-gpu` | NVIDIA CUDA + CPU fallback |
+| `ghcr.io/thethereza/anime-study:0.1.1-cpu` | CPU |
+| `ghcr.io/thethereza/anime-study:0.1.1-gpu` | NVIDIA CUDA + CPU fallback |
 | `ghcr.io/thethereza/anime-study:latest-cpu` | Moving CPU release tag |
 | `ghcr.io/thethereza/anime-study:latest-gpu` | Moving GPU release tag |
 
@@ -128,7 +128,7 @@ docker compose -f compose.yaml -f compose.image.yaml up -d
 GPU—set this in `.env` first:
 
 ```dotenv
-ANIME_IMAGE=ghcr.io/thethereza/anime-study:0.1.0-gpu
+ANIME_IMAGE=ghcr.io/thethereza/anime-study:0.1.1-gpu
 ```
 
 Then:
@@ -156,8 +156,8 @@ container, mounted directory or Docker volume.
 
 ```sh
 python tools/docker_release.py --help
-python tools/docker_release.py build --target cpu --archive dist/anime-study-0.1.0-cpu.tar.gz
-python tools/docker_release.py build --target gpu --archive dist/anime-study-0.1.0-gpu.tar.gz
+python tools/docker_release.py build --target cpu --archive dist/anime-study-0.1.1-cpu.tar.gz
+python tools/docker_release.py build --target gpu --archive dist/anime-study-0.1.1-gpu.tar.gz
 ```
 
 Options include `--tag`, `--cuda-architectures` and `--test-gpu`. Container tests
@@ -175,25 +175,25 @@ Binary asset review and third-party notices are still required before sharing.
 Copy the image archive, its checksum and the Compose files. Verify SHA-256:
 
 ```sh
-sha256sum -c anime-study-0.1.0-cpu.tar.gz.sha256
+sha256sum -c anime-study-0.1.1-cpu.tar.gz.sha256
 ```
 
 PowerShell alternative:
 
 ```powershell
-Get-FileHash .\anime-study-0.1.0-cpu.tar.gz -Algorithm SHA256
+Get-FileHash .\anime-study-0.1.1-cpu.tar.gz -Algorithm SHA256
 ```
 
 Compare that hash with the `.sha256` file, then load:
 
 ```sh
-docker load --input anime-study-0.1.0-cpu.tar.gz
+docker load --input anime-study-0.1.1-cpu.tar.gz
 ```
 
 Set `.env` with `MEDIA_DIR` and the tag reported by `docker load`, for example:
 
 ```dotenv
-ANIME_IMAGE=anime-study:0.1.0-cpu
+ANIME_IMAGE=anime-study:0.1.1-cpu
 ```
 
 Start without attempting a registry pull:
@@ -206,6 +206,26 @@ For a GPU archive use its GPU tag and add `-f compose.image.gpu.yaml`.
 The image archive does not include Whisper models or an AI account. A fully
 network-disconnected workflow also needs a preseeded model and reviewed answers
 or a separately configured local-model CLI workflow. Codex/Claude need network.
+
+### Split GPU archives
+
+Large GPU archives may exceed GitHub's per-file release limit. Maintainers can split them:
+
+```sh
+python tools/docker_release.py split dist/anime-study-0.1.1-gpu.tar.gz
+```
+
+Download **every** `.part-*` file and the `.parts.json` manifest from the same
+release into one directory, then verify/reassemble on Windows, Linux or macOS:
+
+```sh
+python tools/docker_release.py join anime-study-0.1.1-gpu.tar.gz.parts.json
+docker load --input anime-study-0.1.1-gpu.tar.gz
+```
+
+The join command checks each part's size/hash and the full archive hash before
+making the final file available. It refuses an existing destination. Do not
+mix parts from different releases. The CPU archive normally fits in one file.
 
 For manual export (without the helper):
 

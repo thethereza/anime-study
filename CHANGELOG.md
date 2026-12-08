@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Include upstream whisper.cpp and NVIDIA license notices in distributed images.
+- Add checksummed image archive split/join commands for GitHub-sized downloads.
+
 ## 0.1.0
 
 First public experimental release.

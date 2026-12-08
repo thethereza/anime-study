@@ -34,7 +34,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr t
  && useradd --create-home --home-dir /home/anime --uid 10001 anime \
  && mkdir -p /state /models /home/anime/.codex /media \
  && chown anime:anime /state /models /home/anime/.codex /home/anime
-ARG APP_VERSION=0.1.0
+ARG APP_VERSION=0.1.1
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="Anime Study" \
       org.opencontainers.image.description="Learn Japanese from subtitled anime and local video" \
@@ -43,6 +43,7 @@ LABEL org.opencontainers.image.title="Anime Study" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}"
 COPY . ./
+COPY --from=whisper /src/LICENSE /usr/share/licenses/whisper.cpp/LICENSE
 RUN chmod 755 /app/whisper-auto.py /app/whisper-gpu.py
 USER anime
 EXPOSE 8080
@@ -54,6 +55,7 @@ FROM cpu AS gpu
 USER root
 COPY --from=whisper-cuda /build/bin/whisper-cli /usr/local/bin/whisper-cli
 COPY --from=cuda-runtime /usr/local/cuda/targets/x86_64-linux/lib/ /usr/local/cuda/lib64/
+COPY --from=cuda-runtime /NGC-DL-CONTAINER-LICENSE /usr/share/licenses/nvidia/NGC-DL-CONTAINER-LICENSE
 ENV LD_LIBRARY_PATH="/usr/local/cuda/lib64:/usr/local/nvidia/lib:/usr/local/nvidia/lib64" \
     NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility,video \
     WHISPER_CUDA_CLI=/usr/local/bin/whisper-cli \
