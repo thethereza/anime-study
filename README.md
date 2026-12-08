@@ -2,9 +2,9 @@
 
 # Anime Study
 
-### Turn the anime you watch into Japanese you can understand.
+### Learn how Japanese works while you watch anime.
 
-A self-hosted study-video maker for **Japanese audio and subtitles**—with word meanings, phrase groups, pronunciation help, and natural English in sync with the scene.
+Break down **spoken Japanese in English-subtitled anime** into words, meaningful phrases, verb forms and grammatical structure. Generate a study video that helps you understand both what the characters say and how the language fits together.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-a3e9cd)](LICENSE)
 [![Docker](https://img.shields.io/badge/install-Docker-2496ED?logo=docker&logoColor=white)](#install-the-image-directlyno-compose-or-source-zip-needed)
@@ -21,18 +21,34 @@ A self-hosted study-video maker for **Japanese audio and subtitles**—with word
 
 ## Learn from the scene, not just the sentence
 
-Anime Study adds a learning layer to local anime and other Japanese-language
-video. Follow the original audio, see how a sentence divides into meaningful
-phrases, inspect the words and verb forms, then read what the whole utterance
-means in natural English.
+Anime Study is a self-hosted tool for learning Japanese through anime. It
+combines **Japanese speech with English subtitle evidence** to reconstruct the
+meaning, context and flow of dialogue, then creates a new video with synchronized
+study notes. Word meanings, particles, conjugations and phrase roles help you
+understand how each utterance is built, alongside a natural English translation.
 
-Bring your own subtitled source—from any show or video you have permission to
-use. The main web workflow targets **Japanese audio with burned-in English
+The scene keeps playing at its original pace, so there can be more information
+than you can absorb in one viewing. **Pause and replay as needed** to inspect a
+word, follow a grammatical construction or compare the Japanese with the English.
+Select a single video or **batch-process several files** from the web interface.
+
+A compatible **NVIDIA GPU substantially speeds up audio transcription**. If you
+are processing on CPU, **Whisper Small is the recommended starting point** for a
+more practical speed/accuracy balance. Larger models can take much longer and do
+not guarantee better results. Select the installed speech model in AI Settings;
+see the [installation guide](docs/install.md) for model setup and GPU requirements.
+
+The main web workflow targets **Japanese audio with burned-in English
 subtitles**. Japanese-captioned material is supported by the separate CLI.
 Selectable subtitle tracks must currently be burned into a copy first; embedded
 SRT/ASS extraction, streaming sites, anime downloads and DRM removal are not
 included. Accuracy varies with the audio, subtitle style and models; start with
 a short scene. This is an experimental study aid, not a certified translation.
+
+**For personal study only.** Use source material you are entitled to access, and
+keep generated study videos for your own learning. This tool is not intended for
+modifying and redistributing anime, subtitles or other copyrighted content. The
+project's MIT code license does not grant rights to the media you process.
 
 For example:
 
@@ -362,7 +378,8 @@ limited targeted recovery.
 
 Review material before learning from it. Group reconstruction and JSON validation
 cannot establish that a translation, pronunciation or conjugation is correct.
-Do not publish copyrighted video, subtitles, or personal media without permission.
+Generated study videos are intended for personal learning, not redistribution;
+source video and subtitle rights remain with their respective owners.
 
 ## Tests and development
 
