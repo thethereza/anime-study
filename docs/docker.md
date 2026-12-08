@@ -44,6 +44,8 @@ using ownership or ACLs for that specific folder. For a new dedicated folder:
 sudo install -d -o 10001 -g 10001 -m 0750 /srv/anime-study/media
 ```
 
+This dedicated-folder example gives the app ownership; host users may need appropriate group/ACL access to add files. A user-owned folder with a narrow UID 10001 ACL is another option; see the [Linux ACL example](install.md#linux-shell--cpu).
+
 Do not blindly change ownership of an existing shared collection. Existing
 files need read access; the directory needs write access for MP4/metadata.
 Docker Desktop must have permission to share the Windows/macOS host directory.

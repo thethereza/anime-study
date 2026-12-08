@@ -104,7 +104,22 @@ docker run -d --name anime-study --init --restart unless-stopped \
 ```
 
 Do not change ownership of an existing shared collection blindly; use appropriate
-read/write ACLs instead. The container runs as UID 10001.
+read/write ACLs instead. The container runs as UID 10001. A dedicated folder
+owned only by UID 10001 may require elevated host access to add videos. To keep
+your own folder ownership while granting the app access on Linux, an alternative
+for a user-owned folder is:
+
+```sh
+sudo apt-get install -y acl
+mkdir -p "$HOME/anime-study-media"
+setfacl -m u:10001:rwx "$HOME/anime-study-media"
+setfacl -m d:u:10001:rwx "$HOME/anime-study-media"
+```
+
+Use that folder's absolute path in `--mount`. Existing files may need their own
+read ACL (`setfacl -m u:10001:r /path/to/input.mkv`); a directory's default ACL
+applies to newly created files, not retroactively. Follow your filesystem/NAS
+permissions policy; do not make an entire collection world-writable.
 
 ### Linux shell — NVIDIA GPU
 
@@ -309,7 +324,7 @@ prerequisites:
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y python3-venv ffmpeg fontconfig fonts-dejavu-core fonts-noto-cjk tesseract-ocr tesseract-ocr-jpn cmake g++ make git
+sudo apt-get install -y python3-venv ffmpeg fontconfig fonts-dejavu-core fonts-noto-cjk tesseract-ocr tesseract-ocr-jpn cmake g++ make git curl libgomp1 libgl1 libglib2.0-0
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-web.txt
@@ -373,6 +388,7 @@ cmake -S whisper.cpp -B whisper.cpp/build-cuda -DCMAKE_BUILD_TYPE=Release -DBUIL
 cmake --build whisper.cpp/build-cuda --target whisper-cli --parallel 2
 export WHISPER_CUDA_CLI="$PWD/whisper.cpp/build-cuda/bin/whisper-cli"
 export WHISPER_CPU_CLI="$PWD/whisper.cpp/build/bin/whisper-cli"
+export ANIME_VIDEO_ENCODER=auto
 ```
 
 Adjust the compile architecture for your GPU. Host CUDA/toolchain installation
