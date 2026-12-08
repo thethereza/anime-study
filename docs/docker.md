@@ -1,6 +1,6 @@
 # Docker installation, images and shared storage
 
-[Back to README](../README.md) · [Troubleshooting](troubleshooting.md)
+[Back to README](../README.md) · [All installation/run methods](install.md) · [Troubleshooting](troubleshooting.md)
 
 ## Requirements
 
@@ -96,10 +96,11 @@ volume names creates a new app state rather than migrating the old one.
 If another app already uses port 8080 or the name `anime-study`, choose an unused
 host port/container name. Keep the internal app port 8080.
 
-Docker Desktop can also pull/run an image from its Images view. Configure host
-port 8080, the media bind mount, and all three persistent volumes as shown above.
-The CLI command is easier to reproduce and makes loopback binding explicit.
-For NVIDIA, use `--gpus all` and the GPU image; the host must support passthrough.
+After pulling/loading an image, Docker Desktop can manage it and the resulting
+container through its Images/Containers views. Use the exact CLI command to make
+the three persistent volumes, media bind mount and loopback binding reproducible;
+a plain Run click does not configure those application-specific settings.
+For NVIDIA use the GPU CLI command with `--gpus all` on a compatible host.
 A downloaded release archive can be loaded with `docker load --input image.tar.gz`
 and run with its local image tag using exactly the same mounts.
 

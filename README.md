@@ -7,11 +7,11 @@
 A self-hosted study-video maker for **Japanese audio and subtitles**—with word meanings, phrase groups, pronunciation help, and natural English in sync with the scene.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-a3e9cd)](LICENSE)
-[![Docker](https://img.shields.io/badge/install-Docker-2496ED?logo=docker&logoColor=white)](#quick-start)
+[![Docker](https://img.shields.io/badge/install-Docker-2496ED?logo=docker&logoColor=white)](#install-the-image-directlyno-compose-or-source-zip-needed)
 [![Tests](https://github.com/thethereza/anime-study/actions/workflows/ci.yml/badge.svg)](https://github.com/thethereza/anime-study/actions/workflows/ci.yml)
 [![Coded with AI](https://img.shields.io/badge/coded%20with-AI-8b7cf8)](#coded-with-ai)
 
-[Get started](#quick-start) · [How it works](#how-it-works) · [Docker guide](docs/docker.md) · [CLI & architecture](docs/architecture.md) · [Troubleshooting](docs/troubleshooting.md)
+[Get started](#install-the-image-directlyno-compose-or-source-zip-needed) · [How it works](#how-it-works) · [All install methods](docs/install.md) · [Docker guide](docs/docker.md) · [CLI & architecture](docs/architecture.md) · [Troubleshooting](docs/troubleshooting.md)
 
 </div>
 
@@ -90,7 +90,8 @@ region on each source before starting a long run.
 
 If you only want to run the app, install Docker Desktop/Engine, create your media
 folder and run the published image. **Compose is optional.** No Python, Git,
-source checkout or manual tool installation is needed for this path.
+source checkout or manual tool installation is needed for this path. Configure
+the media folder in `--mount`; **direct `docker run` does not read `.env`**.
 
 Windows PowerShell:
 
@@ -135,7 +136,7 @@ its loaded tag (for example `anime-study:0.1.1-cpu`) in the same command.
 
 [Direct-container updates, logs, image loading and Docker Desktop notes →](docs/docker.md#direct-image-installation-no-compose)
 
-## Quick start
+## Compose quick start
 
 You need Docker Engine/Desktop using **Linux containers**, Docker Compose
 **2.24.4 or newer**, free disk space for the image/model, and an existing writable
@@ -384,9 +385,22 @@ screenshots use a dedicated demo library. [Development guide →](docs/developme
 
 ## FAQ
 
-**Where do I configure the media directory?** In `MEDIA_DIR` in the `.env` file
-beside `compose.yaml`. Changing the bind mount requires rerunning Compose to
-recreate the container. See [shared folders](docs/docker.md#shared-folders-and-permissions).
+**Why CPU/GPU images if detection is automatic?** The GPU image contains
+CUDA-enabled Whisper, NVIDIA runtime libraries and a CPU decoder for fallback.
+The CPU image is smaller and cannot install CUDA support while processing.
+The app detects usable CUDA inside the container; Docker must first expose it
+with `--gpus all` or a GPU Compose override. Nothing installs midway through a job.
+
+**Is there an automatic one-command GPU launcher?** Not in the current release.
+Choose the tag/flags explicitly. The GPU image can run on CPU without GPU access,
+but is a larger download. Docker can reject `--gpus all` before the app starts
+on an unsupported host, so application fallback cannot repair that startup error.
+
+
+**Where do I configure the media directory?** Direct Docker runs: in the
+`--mount` host source. Compose: `MEDIA_DIR` in `.env` beside `compose.yaml`.
+Native Python: `ANIME_MEDIA_DIR` before starting the server. Docker mount changes
+require recreating the container. [All methods and switching storage](docs/install.md).
 
 **Does a video have to be uploaded through the browser?** No. Inputs and outputs
 use the shared host folder; the UI can also stream previews/results from it.
