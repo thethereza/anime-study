@@ -17,7 +17,7 @@ A self-hosted study-video maker for **Japanese audio and subtitles**—with word
 
 ![Expanded study output: the original picture with word notes at the right and phrases underneath](docs/images/output-expanded.png)
 
-*Actual renderer output using original showcase artwork and reviewed example dialogue. No commercial anime frame or private media is included in these screenshots.*
+*User-supplied example of expanded study output, with the complete scene, word breakdown, forms, phrase meanings and sentence translation. The underlying anime artwork belongs to its respective rights holders; see [image provenance](THIRD_PARTY_NOTICES.md#documentation-images).*
 
 ## Learn from the scene, not just the sentence
 

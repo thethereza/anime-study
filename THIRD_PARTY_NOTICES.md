@@ -22,12 +22,18 @@ recreates them from a separately obtained source and optional synthesis tools.
 
 ## Documentation images
 
-`docs/images/output-expanded.png` is produced by the actual renderer using
-original procedural artwork, original short dialogue and reviewed sample data.
+`docs/images/output-expanded.png` is a user-supplied screenshot of expanded
+study output. The underlying anime artwork and original subtitle are third-party
+material and remain the property of their respective rights holders; the MIT
+license does not cover them. The image illustrates the study layout, not a
+claim of verified transcription or translation accuracy.
+
 `docs/images/ui-library.png` and preview images show the actual app with a demo-
 only library. They contain no private media names, account details or job data.
-`tools/make_showcase.py` reproduces the output illustration. No commercial anime
-frame or private development screenshot is included in the public release.
+`docs/images/source-scene.png` is original procedural artwork.
+`tools/make_showcase.py` generates an alternative output illustration from that
+artwork and original practice dialogue; it does not reproduce the supplied
+screenshot.
 
 ## Main dependencies
 

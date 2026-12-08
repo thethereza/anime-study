@@ -62,7 +62,9 @@ python tools/make_showcase.py
 ```
 
 This draws an original procedural scene and uses the real expanded renderer to
-compose `docs/images/output-expanded.png`. The UI image is a real Playwright
+compose `docs/images/output-expanded.png`, replacing the current user-supplied
+README screenshot with a synthetic example. It does not reproduce that
+screenshot. The UI image is a real Playwright
 screenshot of a dedicated demo-only library, not a screenshot of a user's files.
 Do not substitute private episode frames or filenames into public screenshots.
 
