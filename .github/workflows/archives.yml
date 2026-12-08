@@ -1,5 +1,8 @@
 name: Publish portable image archive
 on:
+  workflow_run:
+    workflows: [Publish Docker images]
+    types: [completed]
   workflow_dispatch:
     inputs:
       version:
@@ -15,24 +18,45 @@ permissions:
   contents: write
 jobs:
   archive:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Validate requested release
+        id: release
         env:
-          VERSION: ${{ inputs.version }}
-          TARGET: ${{ inputs.target }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TARGET: ${{ inputs.target }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][a-zA-Z0-9.-]+)?$ ]]
+          VERSION="${INPUT_VERSION:-${RUN_BRANCH#v}}"
+          TARGET="${INPUT_TARGET:-gpu}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][a-zA-Z0-9.-]+)?$ ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Not a versioned release; no archive exported."
+            exit 0
+          fi
           [[ "$TARGET" == cpu || "$TARGET" == gpu ]]
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No release exists yet; run this workflow manually after creating it."
+            exit 0
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.release.outputs.ready == 'true'
         with:
-          ref: v${{ inputs.version }}
+          ref: v${{ steps.release.outputs.version }}
           persist-credentials: false
       - name: Pull and test the public release image
+        if: steps.release.outputs.ready == 'true'
         env:
-          VERSION: ${{ inputs.version }}
-          TARGET: ${{ inputs.target }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TARGET: ${{ steps.release.outputs.target }}
           REPOSITORY: ${{ github.repository }}
         run: |
           IMAGE="ghcr.io/${REPOSITORY,,}:${VERSION}-${TARGET}"
@@ -41,9 +65,10 @@ jobs:
           docker run --rm --entrypoint python "$IMAGE" -m unittest -v
           docker tag "$IMAGE" "anime-study:${VERSION}-${TARGET}"
       - name: Export and checksum image only
+        if: steps.release.outputs.ready == 'true'
         env:
-          VERSION: ${{ inputs.version }}
-          TARGET: ${{ inputs.target }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TARGET: ${{ steps.release.outputs.target }}
         run: |
           mkdir -p dist
           ARCHIVE="dist/anime-study-${VERSION}-${TARGET}.tar.gz"
@@ -67,11 +92,12 @@ jobs:
           PY
           if [ "$TARGET" = gpu ]; then python tools/docker_release.py split "$ARCHIVE"; fi
       - name: Upload portable archive to its release
+        if: steps.release.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
-          TARGET: ${{ inputs.target }}
+          VERSION: ${{ steps.release.outputs.version }}
+          TARGET: ${{ steps.release.outputs.target }}
         run: |
           BASE="dist/anime-study-${VERSION}-${TARGET}.tar.gz"
           if [ "$TARGET" = gpu ]; then

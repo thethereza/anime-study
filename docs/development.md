@@ -104,3 +104,10 @@ not passed to the test container or included in the image/archive. Run it only
 for an already-published image and reviewed tag. It can replace same-named
 archive assets, so do not re-export a published archive casually after users
 have downloaded its checksums.
+
+After a successful version-tagged container publication, the workflow also
+attempts the GPU archive automatically when a matching release exists. If no
+release exists yet, it skips and can be run manually later. The triggered job
+checks out only the validated version tag, never an upstream branch/head SHA;
+public pull-request code is not used as privileged archive input. Existing
+same-named GPU assets may be replaced by a deliberate re-export.
