@@ -323,9 +323,16 @@ cmake -S whisper.cpp -B whisper.cpp/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHA
 cmake --build whisper.cpp/build --target whisper-cli --parallel 2
 ```
 
-Download an appropriate multilingual whisper.cpp model separately; the default
-Docker model/verified URL/hash are in `docker-entrypoint.sh`. Put it under
-`models/`. Do not choose an English-only `.en` model for Japanese speech.
+Download the default multilingual model, verifying its expected checksum:
+
+```sh
+mkdir -p models
+curl -fL --retry 3 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin?download=true' -o models/ggml-large-v3-turbo-q5_0.bin
+echo '394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2  models/ggml-large-v3-turbo-q5_0.bin' | sha256sum -c -
+```
+
+Do not use a failed/partial download. Other installed multilingual models can
+be selected; English-only `.en` models cannot transcribe Japanese.
 Set explicit native paths:
 
 ```sh
@@ -336,8 +343,17 @@ export WHISPER_MODEL="$PWD/models/ggml-large-v3-turbo-q5_0.bin"
 export WHISPER_CLI="$PWD/whisper.cpp/build/bin/whisper-cli"
 ```
 
-For Codex, install a compatible Node.js/Codex CLI separately (the Dockerfile pins
-the tested CLI version) and make `codex` available on PATH. Claude uses its API
+For Codex, first install a compatible Node.js/npm (the image uses Node 22),
+then install the pinned CLI in a user-owned prefix without copying any auth file:
+
+```sh
+npm install --prefix "$HOME/.local/share/anime-study-codex" @openai/codex@0.172.0
+export PATH="$HOME/.local/share/anime-study-codex/node_modules/.bin:$PATH"
+codex --version
+```
+
+Keep that PATH when starting the app (persist it in your shell profile if wanted).
+Use the web sign-in button or `codex login --device-auth`. Claude uses its API
 adapter and does not require Codex to be installed. Start on loopback:
 
 ```sh
@@ -349,6 +365,19 @@ chosen state directory, not Docker volumes. `.env` is a Compose interpolation
 file; it is **not automatically loaded** by this native command. A CUDA-native
 setup additionally needs a CUDA-capable Whisper build, host toolkit/driver and
 configured executable paths; Docker GPU is the documented packaged path.
+If you already have a compatible native CUDA toolkit/driver, a separate build
+can preserve the CPU decoder for fallback:
+
+```sh
+cmake -S whisper.cpp -B whisper.cpp/build-cuda -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DWHISPER_BUILD_TESTS=OFF
+cmake --build whisper.cpp/build-cuda --target whisper-cli --parallel 2
+export WHISPER_CUDA_CLI="$PWD/whisper.cpp/build-cuda/bin/whisper-cli"
+export WHISPER_CPU_CLI="$PWD/whisper.cpp/build/bin/whisper-cli"
+```
+
+Adjust the compile architecture for your GPU. Host CUDA/toolchain installation
+is outside this app and is not automatic; native combinations are not exhaustively
+verified. Restart the native server with these variables to enable detection.
 
 For UI-only development, `create_app(...,start_worker=False)` disables processing.
 Do not use that test-only setting for an installation expected to convert files.
